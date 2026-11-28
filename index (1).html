@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FXUNSTABLESMP</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a1a1a; --card:#c6c6c6; --card-hi:#e8e8e8; --card-lo:#555;
+  --grass:#5da130; --grass2:#4f8c28; --dirt:#8b5a2b; --dirt2:#744a22;
+  --stone:#7d7d7d; --stone2:#6b6b6b; --deep:#23232b; --deep2:#1a1a21;
+  --red:#d6342c; --diamond:#5ee0e6; --text:#f4f4f4;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#3a3a42;--card-hi:#55555f;--card-lo:#15151a;--ink:#f0f0f0}}
+:root[data-theme="dark"]{--card:#3a3a42;--card-hi:#55555f;--card-lo:#15151a;--ink:#f0f0f0}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px);background:#5aa9e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:'VT323','Courier New',monospace;font-size:22px;line-height:1.3;color:var(--text);background:#5aa9e6;overflow-x:hidden}
+h1,h2,h3,.px{font-family:'Press Start 2P','Courier New',monospace;font-weight:400;line-height:1.5;margin:0}
+a{color:inherit}
+:focus-visible{outline:4px solid #ffe14d;outline-offset:3px}
+
+/* HUD */
+header{position:fixed;top:0;left:0;right:0;z-index:20;padding:env(safe-area-inset-top,0px) 16px 0;background:rgba(20,20,26,.92);border-bottom:4px solid #000}
+.bar{display:flex;align-items:center;justify-content:space-between;height:52px;max-width:1100px;margin:0 auto}
+.logo{font-family:'Press Start 2P',monospace;font-size:12px;text-decoration:none;color:#fff;display:flex;gap:10px;align-items:center}
+.logo i{width:20px;height:20px;background:linear-gradient(var(--grass) 0 35%,var(--dirt) 35%);border:2px solid #000;display:block}
+#xp{position:absolute;left:0;bottom:-4px;height:4px;width:0;background:#7bff3a;box-shadow:0 0 8px #7bff3a}
+#depth{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;font-family:'Press Start 2P',monospace;font-size:10px;background:rgba(0,0,0,.75);border:3px solid #000;padding:8px 10px;color:#ffe14d}
+
+/* Buttons */
+.btn{display:inline-block;font-family:'Press Start 2P',monospace;font-size:12px;text-decoration:none;color:#fff;text-shadow:2px 2px 0 #333;padding:14px 18px;background:var(--grass);border:4px solid #000;box-shadow:inset -4px -4px 0 var(--grass2),inset 4px 4px 0 #8fd25a;cursor:pointer}
+.btn:hover{background:#6fba3a;transform:translateY(-2px)}
+.btn:active{transform:translateY(2px)}
+.btn.alt{background:#8a8a8a;box-shadow:inset -4px -4px 0 #5e5e5e,inset 4px 4px 0 #c9c9c9}
+.btn.alt:hover{background:#a0a0a0}
+.btn.sm{font-size:10px;padding:9px 12px}
+
+section{position:relative;overflow:hidden}
+.wrap{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:0 20px}
+
+/* Hero */
+#hero{min-height:100svh;background:linear-gradient(#3f8fe0,#8fd0ff 70%,#bfe6ff);display:flex;align-items:center;text-align:center;padding:110px 0 120px}
+#hero p{font-size:28px;max-width:30ch;margin:22px auto 30px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.title{font-size:clamp(1.15rem,6.2vw,4rem);color:#fff;text-shadow:5px 5px 0 #1d3f6b;position:relative;display:inline-block;white-space:nowrap}
+.title span{display:inline-block;opacity:0;transform:translateY(-120px);animation:drop .5s steps(6) forwards,wave 3s steps(4) infinite;animation-delay:calc(var(--i)*70ms + 200ms),calc(var(--i)*120ms + 2.4s)}
+@keyframes wave{50%{transform:translateY(-7px)}0%,100%{transform:translateY(0)}}
+@keyframes drop{to{opacity:1;transform:none}}
+.title::before,.title::after{content:attr(data-text);position:absolute;left:0;top:0;opacity:0;pointer-events:none;text-shadow:none;animation:glitch 4.5s steps(1) 2.2s infinite}
+.title::before{color:var(--red);mix-blend-mode:screen}
+.title::after{color:var(--diamond);mix-blend-mode:screen;animation-name:glitch2}
+@keyframes glitch{0%,92%,100%{opacity:0;transform:none}93%{opacity:1;transform:translate(-5px,2px);clip-path:inset(10% 0 55% 0)}95%{opacity:1;transform:translate(6px,-2px);clip-path:inset(55% 0 5% 0)}97%{opacity:1;transform:translate(-3px,0);clip-path:inset(30% 0 30% 0)}}
+@keyframes glitch2{0%,92%,100%{opacity:0;transform:none}94%{opacity:1;transform:translate(5px,-2px);clip-path:inset(50% 0 10% 0)}96%{opacity:1;transform:translate(-6px,2px);clip-path:inset(5% 0 60% 0)}}
+.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.sun{position:absolute;right:12%;top:90px;width:84px;height:84px;background:#ffe14d;box-shadow:0 0 0 8px #fff0a0,0 0 60px 20px rgba(255,240,150,.7);will-change:transform}
+.cloud{position:absolute;height:24px;width:110px;background:#fff;opacity:.95;box-shadow:24px -18px 0 #fff,50px -18px 0 #fff,72px 0 0 #fff;will-change:transform}
+.c1{top:20%;left:6%}.c2{top:38%;left:60%;transform:scale(.8)}.c3{top:62%;left:22%;transform:scale(1.2)}
+.grass{position:absolute;left:0;right:0;bottom:0;height:56px;z-index:3;background:repeating-linear-gradient(90deg,var(--grass) 0 16px,var(--grass2) 16px 32px) top/100% 24px no-repeat,repeating-linear-gradient(90deg,var(--dirt) 0 16px,var(--dirt2) 16px 32px) 0 24px/100% 32px no-repeat;border-top:4px solid #000}
+
+/* Layers */
+.layer{padding:90px 0 100px}
+#about{background:repeating-linear-gradient(90deg,var(--dirt) 0 32px,var(--dirt2) 32px 64px)}
+#join{background:repeating-linear-gradient(90deg,var(--stone) 0 32px,var(--stone2) 32px 64px)}
+#discord{background:repeating-linear-gradient(90deg,var(--deep) 0 32px,var(--deep2) 32px 64px);padding:110px 0}
+.layer h2{font-size:clamp(.95rem,3.6vw,1.6rem);color:#fff;text-shadow:4px 4px 0 rgba(0,0,0,.55);margin-bottom:36px;max-width:26ch}
+.ores{position:absolute;inset:0;z-index:1;will-change:transform}
+.ores::before{content:'';position:absolute;left:0;top:0;width:8px;height:8px;box-shadow:var(--o);animation:ore 3s steps(2) infinite}
+@keyframes ore{50%{opacity:.5}}
+#about .ores{--o:60px 80px 0 #222,68px 80px 0 #222,68px 88px 0 #222,300px 220px 0 #d8af93,308px 220px 0 #d8af93,308px 228px 0 #d8af93,620px 120px 0 #222,628px 128px 0 #222,900px 300px 0 #d8af93,908px 300px 0 #d8af93,160px 380px 0 #222,168px 380px 0 #222,540px 420px 0 #d8af93,548px 428px 0 #d8af93}
+#join .ores{--o:90px 60px 0 var(--diamond),98px 60px 0 var(--diamond),98px 68px 0 var(--diamond),520px 200px 0 var(--red),528px 200px 0 var(--red),528px 208px 0 var(--red),800px 90px 0 #f2c94c,808px 98px 0 #f2c94c,300px 330px 0 var(--diamond),308px 338px 0 var(--diamond),700px 360px 0 var(--red),708px 360px 0 var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.card{background:var(--card);color:var(--ink);padding:22px;border:4px solid #000;box-shadow:inset 4px 4px 0 var(--card-hi),inset -4px -4px 0 var(--card-lo)}
+.card h3{font-size:14px;margin-bottom:12px}
+.card p{margin:0;font-size:24px}
+.step{display:flex;gap:18px;align-items:flex-start;margin-bottom:22px}
+.step b{flex:none;width:52px;height:52px;display:grid;place-items:center;font-family:'Press Start 2P',monospace;font-size:16px;color:#000;background:#ffe14d;border:4px solid #000;box-shadow:inset -4px -4px 0 #c9a800}
+.step .card{flex:1}
+.step .card p{font-size:24px}
+
+/* Discord */
+.cta-panel{text-align:center;background:var(--deep2);border:4px solid #000;box-shadow:inset 4px 4px 0 #3b3b48,inset -4px -4px 0 #0c0c10,0 0 60px rgba(94,224,230,.25);padding:56px 22px}
+.cta-panel h2{margin:0 auto 14px;max-width:24ch;color:#fff}
+.cta-panel p{font-size:26px;margin:0 auto 30px;max-width:34ch;color:#cfd3ff}
+.gem{width:40px;height:40px;margin:0 auto 26px;background:var(--diamond);border:4px solid #000;box-shadow:inset -6px -6px 0 #2ca7b0,inset 6px 6px 0 #c7fbff,0 0 30px var(--diamond);animation:float 2.4s steps(4) infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(45deg)}0%,100%{transform:translateY(0) rotate(45deg)}}
+footer{background:#0e0e12;border-top:4px solid #000;text-align:center;padding:28px 20px 36px;font-size:20px;color:#9a9aa8}
+footer .px{font-size:11px;color:#fff;margin-bottom:10px}
+
+/* Scroll reveal: blocks fall into place */
+.drop{opacity:0;transform:translateY(-70px)}
+.drop.in{opacity:1;transform:none;transition:transform .5s steps(6) var(--d,0ms),opacity .15s linear var(--d,0ms)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,.35);transform:skewX(-20deg);animation:shine 3.2s steps(12) infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.veil{position:absolute;inset:0;background:#0a1233;opacity:calc(var(--n,0)*.85)}
+.stars{position:absolute;inset:0;opacity:var(--n,0);pointer-events:none}
+.stars::before,.stars::after{content:'';position:absolute;left:0;top:0;width:4px;height:4px;background:#fff}
+.stars::before{box-shadow:8vw 14vh #fff,22vw 8vh #fff,35vw 20vh #fff,47vw 10vh #fff,60vw 24vh #fff,73vw 12vh #fff,85vw 28vh #fff,93vw 9vh #fff,15vw 33vh #fff,52vw 38vh #fff,78vw 44vh #fff,4vw 47vh #fff}
+.stars::after{box-shadow:12vw 22vh #ffe14d,28vw 30vh #fff,41vw 6vh #fff,66vw 34vh #ffe14d,81vw 18vh #fff,90vw 40vh #fff,19vw 48vh #fff,56vw 16vh #fff;animation:twinkle 1.6s steps(2) infinite}
+@keyframes twinkle{50%{opacity:.2}}
+.moon{position:absolute;left:12%;top:90px;width:70px;height:70px;background:#e6ecff;box-shadow:inset -14px -14px 0 #aab4d8,0 0 40px 10px rgba(180,200,255,.5);opacity:0}
+.creeper{position:absolute;bottom:52px;z-index:4;width:44px;height:68px;left:-60px;animation:walk 26s linear infinite}
+.creeper i{display:block;width:100%;height:100%;background:#4caf3a;border:4px solid #000;position:relative;box-shadow:inset 6px 6px 0 #6ed15a,inset -6px -6px 0 #357a29;animation:bob .5s steps(2) infinite}
+.creeper i::before{content:'';position:absolute;left:6px;top:10px;width:8px;height:8px;background:#000;box-shadow:16px 0 #000,8px 8px 0 #000,4px 16px 0 #000,12px 16px 0 #000}
+@keyframes walk{0%{left:-60px;transform:scaleX(1)}49%{left:calc(100% + 20px);transform:scaleX(1)}50%{left:calc(100% + 20px);transform:scaleX(-1)}99%{left:-60px;transform:scaleX(-1)}100%{left:-60px;transform:scaleX(1)}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.pt{position:absolute;bottom:56px;z-index:2;opacity:0;pointer-events:none;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--dx,0),-80vh);opacity:0}}
+.chip{position:fixed;z-index:50;pointer-events:none;width:8px;height:8px}
+.band{background:#111;border-top:4px solid #000;border-bottom:4px solid #000;overflow:hidden;padding:16px 0}
+.track{display:flex;width:max-content;animation:slide 20s linear infinite}
+.grp{display:flex;align-items:center;gap:36px;padding-right:36px;font-family:'Press Start 2P',monospace;font-size:14px;color:#ffe14d;white-space:nowrap}
+.grp span::after{content:'';display:inline-block;width:12px;height:12px;background:var(--diamond);margin-left:36px}
+@keyframes slide{to{transform:translateX(-50%)}}
+.step.drop{transform:translateX(-90px)}
+.step.drop:nth-child(odd){transform:translateX(90px)}
+.step.drop.in{transform:none}
+.drop.done{transition:transform .25s steps(3)}
+.card.drop.done:hover{transform:translateY(-8px) rotate(-1deg)}
+.step.drop.done:hover{transform:translateX(10px)}
+.cta-panel{animation:glow 2.4s steps(4) infinite}
+@keyframes glow{50%{box-shadow:inset 4px 4px 0 #3b3b48,inset -4px -4px 0 #0c0c10,0 0 110px rgba(94,224,230,.55)}}
+@media (prefers-reduced-motion:reduce){.title span{animation:none;opacity:1;transform:none}.title::before,.title::after,.gem,.creeper,.creeper i,.track,.btn::after,.pt,.stars::after,.cta-panel,.ores::before{animation:none}.drop,.step.drop{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="#hero"><i></i>FXUNSTABLESMP</a>
+    <a class="btn sm discord" href="#discord">Discord</a>
+  </div>
+  <div id="xp"></div>
+</header>
+<div id="depth" aria-hidden="true">Y: 64</div>
+
+<main>
+<section id="hero">
+  <div class='veil'></div>
+  <div class='stars'></div>
+  <div class="sun" id="sun"></div>
+  <div class='moon' id='moon'></div>
+  <div class="cloud c1" data-s=".25"></div>
+  <div class="cloud c2" data-s="-.18"></div>
+  <div class="cloud c3" data-s=".12"></div>
+  <div class="wrap">
+    <h1 class="title" id="title" data-text="FXUNSTABLESMP">FXUNSTABLESMP</h1>
+    <p>A Minecraft survival server where nothing stays stable.</p>
+    <div class="ctas">
+      <a class="btn discord" href="#discord">Join the Discord</a>
+      <a class="btn alt" href="#about">Dig down</a>
+    </div>
+  </div>
+  <div class="grass"></div>
+  <div class='creeper'><i></i></div>
+</section>
+
+<section id="about" class="layer">
+  <div class="ores"></div>
+  <div class="wrap">
+    <h2 class="drop">Build it. Break it. Do it together.</h2>
+    <div class="grid">
+      <div class="card drop" style="--d:0ms"><h3>Survive</h3><p>Gather, craft and make it through the night alongside other players.</p></div>
+      <div class="card drop" style="--d:140ms"><h3>Build</h3><p>Bases, farms and towns that look like nobody planned them.</p></div>
+      <div class="card drop" style="--d:280ms"><h3>Explore</h3><p>Caves, villages and whatever else the world is hiding.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class='band' aria-hidden='true'><div class='track'><div class='grp'><span>FXUNSTABLESMP</span><span>SURVIVE</span><span>BUILD</span><span>EXPLORE</span></div><div class='grp'><span>FXUNSTABLESMP</span><span>SURVIVE</span><span>BUILD</span><span>EXPLORE</span></div></div></div>
+<section id="join" class="layer">
+  <div class="ores"></div>
+  <div class="wrap">
+    <h2 class="drop">Get in the server</h2>
+    <div class="step drop"><b>1</b><div class="card"><h3>Join the Discord</h3></div></div>
+    <div class="step drop" style="--d:120ms"><b>2</b><div class="card"><h3>Find the server info</h3></div></div>
+    <div class="step drop" style="--d:240ms"><b>3</b><div class="card"><h3>Log on and start building</h3></div></div>
+  </div>
+</section>
+
+<section id="discord">
+  <div class="wrap">
+    <div class="cta-panel drop">
+      <div class="gem"></div>
+      <h2>Join FXUNSTABLESMP discord to view More about the server!</h2>
+      <p>Rules, server details and the rest of the community are waiting inside.</p>
+      <a class="btn discord" href="https://discord.gg/9TFGnnUHu">Join the Discord</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="px">FXUNSTABLESMP</div>
+  Not an official Minecraft product. Not affiliated with Mojang or Microsoft.
+</footer>
+
+<script>
+// Replace "#" with your real Discord invite link, e.g. "https://discord.gg/yourcode"
+var DISCORD_URL = "https://discord.gg/9TFGnnUHu";
+document.querySelectorAll('a.discord').forEach(function(a){
+  if (DISCORD_URL !== "#") { a.href = DISCORD_URL; a.target = "_blank"; a.rel = "noopener"; }
+});
+
+// Letters drop in one by one
+var t = document.getElementById('title');
+var txt = t.textContent; t.textContent = ''; t.setAttribute('aria-label', txt);
+txt.split('').forEach(function(ch, i){
+  var s = document.createElement('span'); s.textContent = ch; s.style.setProperty('--i', i); s.setAttribute('aria-hidden','true'); t.appendChild(s);
+});
+
+// Blocks fall into place on scroll
+var io = new IntersectionObserver(function(es){
+  es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: .15 });
+document.querySelectorAll('.drop').forEach(function(el){ io.observe(el); });
+
+// XP bar, Y level, sun and cloud parallax
+var xp = document.getElementById('xp'), depth = document.getElementById('depth'), sun = document.getElementById('sun');
+var clouds = document.querySelectorAll('.cloud'), ticking = false;
+var hero = document.getElementById('hero'), moon = document.getElementById('moon'), oreEls = document.querySelectorAll('.ores');
+function update(){
+  var max = document.documentElement.scrollHeight - innerHeight;
+  var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  xp.style.width = (p * 100) + '%';
+  depth.textContent = 'Y: ' + Math.round(64 - p * 123);
+  sun.style.transform = 'translateY(' + (scrollY * .5) + 'px) rotate(' + (scrollY * .05) + 'deg)';
+  var n = Math.min(1, scrollY / (innerHeight * .9));
+  hero.style.setProperty('--n', n);
+  sun.style.opacity = Math.max(0, 1 - n * 1.6);
+  moon.style.opacity = n;
+  moon.style.transform = 'translateY(' + ((1 - n) * 140) + 'px)';
+  oreEls.forEach(function(o){ o.style.transform = 'translateY(' + (-o.parentNode.getBoundingClientRect().top * .15) + 'px)'; });
+  clouds.forEach(function(c){ c.style.translate = (scrollY * parseFloat(c.dataset.s)) + 'px 0'; });
+  ticking = false;
+}
+addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+document.querySelectorAll('.drop').forEach(function(el){ el.addEventListener('transitionend', function(e){ if (e.propertyName === 'transform') el.classList.add('done'); }); });
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  var cols = ['#5da130','#8b5a2b','#7d7d7d','#5ee0e6','#ffe14d'];
+  for (var k = 0; k < 24; k++) {
+    var pt = document.createElement('span'), sz = 4 + Math.random() * 6; pt.className = 'pt';
+    pt.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + sz + 'px;height:' + sz + 'px;background:' + cols[k % 5] + ';animation-duration:' + (6 + Math.random() * 9) + 's;animation-delay:-' + (Math.random() * 12) + 's;--dx:' + ((Math.random() - .5) * 160) + 'px';
+    hero.appendChild(pt);
+  }
+  var burst = function(x, y, c){ var b = document.createElement('div'); b.className = 'chip'; b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.background = c; document.body.appendChild(b);
+    b.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(' + ((Math.random() - .5) * 140) + 'px,' + (40 + Math.random() * 90) + 'px)',opacity:0}], {duration:500 + Math.random() * 300, easing:'cubic-bezier(.2,.8,.5,1)'}).onfinish = function(){ b.remove(); }; };
+  addEventListener('pointerdown', function(e){ for (var i = 0; i < 10; i++) burst(e.clientX, e.clientY, cols[i % 5]); });
+}
+addEventListener('resize', update); update();
+</script>
+</body>
+</html>
